@@ -1,6 +1,12 @@
-# SuperBizAgent
+# OnCall · Java
 
-> 基于 Spring Boot + AI Agent 的智能问答与运维系统
+SuperBizAgent 的 Java 实现，使用 Java 17、Spring Boot 和 Spring AI。可以检索运维手册回答问题，也可以结合日志和指标排查告警。
+
+[Python 版本](https://github.com/EthyleneC2H4/oncall-python) 使用 FastAPI 和 LangGraph，提供多种执行方式和离线评测工具。
+
+## 跟踪一次 CPU 告警
+
+以 [HighCPUUsage 手册](aiops-docs/cpu_high_usage.md) 为例，告警条件是 CPU 使用率连续 5 分钟超过 80%。从 [ChatController](src/main/java/org/example/controller/ChatController.java) 的 `POST /api/ai_ops` 入口跟踪规划、工具调用和报告返回。先核对时间窗口，再结合日志和进程数据判断原因。
 
 ## 📖 项目简介
 
@@ -34,7 +40,7 @@
 ## 📦 核心模块
 
 ```
-SuperBizAgent/
+oncall-java/
 ├── src/main/java/org/example/
 │   ├── controller/
 │   │   └── ChatController.java        # 统一接口控制器 ⭐
@@ -151,21 +157,15 @@ export DASHSCOPE_API_KEY=your-api-key
 
 ### 2. 启动应用
 
-方法一： 手动启动
-```bash
-1.先启动向量数据库
-docker compose up -d -f vector-database.yml
+手动启动向量数据库，然后启动 Spring Boot 服务。
 
-2.启动服务
+```bash
+docker compose -f vector-database.yml up -d
 mvn clean install
 mvn spring-boot:run
 ```
 
-方法二：一键启动
-```bash
-make init  # 会自动启动向量数据库并上传运维文档到向量库
-```
-
+也可使用 `make init` 启动服务并上传运维文档。运行前请核对 [Makefile](Makefile) 中的 Docker Compose 命令和本机环境。
 
 ### 3. 使用示例
 
